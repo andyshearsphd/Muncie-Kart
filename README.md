@@ -1,1 +1,34 @@
-# Muncie-Kart
+# Muncie Kart
+
+A Muncie-flavored kart racer in the style of Mario Kart 64, starring the Muncie Kombat cast. Work in progress.
+
+All art, tracks and items are original. The look and feel are the homage.
+
+## What is in this build
+
+- One track: McCulloch Park Soapbox Run (an original layout, not a map of the real park)
+- Eight racers from Muncie Kombat in three weight classes: Muncie Hippo, Painter Dude, Mad Turkey (medium), Millie, Rocky, Chucky (light), Fat Cat, Gertie (heavy)
+- One player against seven CPU racers, three laps, results screen
+- Drift hop with a speed boost when you release, wall bounces, off-road slowdown, minimap
+- Not yet: items, sound, more tracks, cups, time trial
+
+## Controls
+
+Phone, landscape:
+
+- Left thumb: drag anywhere on the left half to steer
+- GAS: bottom right
+- DRIFT: hop into a slide while steering, hold it, release for a boost. Holding DRIFT also keeps the gas on, so slide your thumb from GAS to DRIFT. Steer into the slide to tighten it and away from it to widen it.
+- BRAKE: small button above GAS, also reverses
+
+Keyboard: arrows or WASD to drive, Space or Shift to drift, Esc to pause.
+
+## Running it
+
+It is static files. Serve the folder with any web server (for example `python3 -m http.server`) and open `index.html`, or publish it with GitHub Pages from the main branch.
+
+Useful in testing: `?auto=rocky` starts a race immediately as that racer (ids are in `js/roster.js`).
+
+## How it is built
+
+The racing code lives in the separate kart-engine repo. This repo holds a pinned copy in `engine/` (run `tools/sync-engine.sh` to refresh it from a kart-engine checkout). The game itself is `js/main.js` (screens, HUD), `js/roster.js` (racers) and `js/tracks/` (track data).

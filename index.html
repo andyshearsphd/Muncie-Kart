@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2f86ff">
+<title>Muncie Kart</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./engine/vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="loading" class="screen show"><div class="loading-text">LOADING...</div></div>
+
+<section id="title" class="screen">
+  <div class="title-box">
+    <div class="presents">PURPLE HIPPO ARCADE'S</div>
+    <h1 class="logo"><span>MUNCIE</span><span class="k">KART</span></h1>
+    <button id="btn-start" class="big">START</button>
+    <div class="wip">Work in progress</div>
+  </div>
+</section>
+
+<section id="select" class="screen">
+  <h2 class="head">PICK YOUR RACER</h2>
+  <div id="grid"></div>
+  <div class="select-bar">
+    <div id="pick-info"></div>
+    <button id="btn-race" class="big">RACE</button>
+  </div>
+</section>
+
+<div id="hud">
+  <div id="hud-lap"></div>
+  <div id="hud-place"></div>
+  <canvas id="hud-map" width="150" height="110"></canvas>
+  <div id="hud-speed"></div>
+  <div id="hud-count"></div>
+  <div id="hud-wrong">WRONG WAY</div>
+  <button id="btn-pause" aria-label="Pause">II</button>
+</div>
+
+<section id="pause" class="screen">
+  <div class="panel">
+    <h2 class="head">PAUSED</h2>
+    <button id="btn-resume" class="big">RESUME</button>
+    <button id="btn-quit" class="mid">QUIT TO MENU</button>
+  </div>
+</section>
+
+<section id="results" class="screen">
+  <div class="panel">
+    <h2 class="head" id="res-title"></h2>
+    <ol id="res-list"></ol>
+    <div class="row">
+      <button id="btn-again" class="big">RACE AGAIN</button>
+      <button id="btn-change" class="mid">CHANGE RACER</button>
+    </div>
+  </div>
+</section>
+
+<div id="rotate"><div>Turn your phone sideways</div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
