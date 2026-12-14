@@ -1,5 +1,5 @@
 // Muncie Kart: screens, HUD and the main loop. The racing itself lives in the engine.
-import { LowResRenderer, Input, Race, SpriteBaker, Track, Sfx, Haptics, STEP } from '../engine/src/index.js';
+import { LowResRenderer, Input, Race, SpriteBaker, Track, Sfx, Haptics, STEP, drawItemIcon, ITEM_LABEL } from '../engine/src/index.js';
 import { ROSTER, CLASS_INFO } from './roster.js';
 import { MCCULLOCH } from './tracks/mcculloch.js';
 
@@ -56,6 +56,7 @@ let menuT = 0;
 let acc = 0;
 let resultsShown = false;
 let lastCount = '';
+let rollSound = -1;
 
 function makeRace(playerId) {
   if (race) race.dispose();
@@ -69,8 +70,9 @@ function makeRace(playerId) {
     atlas: atlases.get(r.id),
     isPlayer: r.id === playerId,
   }));
-  race = new Race({ renderer, track, entries, input, speedScale: SPEED_SCALE, camera: CAMERA });
+  race = new Race({ renderer, track, entries, input, speedScale: SPEED_SCALE, camera: CAMERA, items: true, itemAggro: 0.5 });
   lastCount = '';
+  lastIcon = '';
   resultsShown = false;
   acc = 0;
 }
@@ -215,6 +217,22 @@ function handleEvents() {
       case 'wall': sfx.play('wall'); haptics.play('wall'); break;
       case 'bump': sfx.play('bump'); haptics.play('bump'); break;
       case 'player-finish': sfx.play('finish'); haptics.play('finish'); break;
+      case 'item-roll': rollSound = 0; break;
+      case 'item-get': sfx.play('get'); haptics.play('get'); toast(ITEM_LABEL[e.item].toUpperCase()); break;
+      case 'item-use':
+        if (e.item === 'honk') { sfx.play('honk'); haptics.play('honk'); }
+        else if (e.item === 'golden') { sfx.play('golden'); haptics.play('golden'); toast('GOLDEN HIPPO!'); }
+        else if (e.item === 'boost' || e.item === 'boost3') { sfx.play('boost'); haptics.play('boost'); }
+        else if (e.item === 'pothole') { sfx.play('drop'); haptics.play('drop'); }
+        else { sfx.play('throw'); haptics.play('throw'); }
+        break;
+      case 'coin': sfx.play('coin'); haptics.play('coin'); break;
+      case 'pad': sfx.play('pad'); haptics.play('pad'); break;
+      case 'hit': sfx.play(e.kind === 'flat' ? 'flat' : 'hit'); haptics.play(e.kind === 'flat' ? 'flat' : 'hit'); toast(e.kind === 'flat' ? 'FLATTENED!' : 'SPUN OUT!'); break;
+      case 'blocked': sfx.play('blocked'); haptics.play('blocked'); break;
+      case 'honked': sfx.play('bump'); haptics.play('bump'); break;
+      case 'cone': sfx.play('cone'); haptics.play('cone'); break;
+      case 'nice-hit': sfx.play('nicehit'); haptics.play('nicehit'); toast('NICE HIT!'); break;
       default: break;
     }
   }
@@ -311,7 +329,51 @@ function drawMap() {
   mctx.stroke();
 }
 
-const hudEls = { lap: $('hud-lap'), place: $('hud-place'), speed: $('hud-speed'), count: $('hud-count'), wrong: $('hud-wrong') };
+const itemSlots = [];
+let lastIcon = '';
+let lastItemCount = -1;
+let toastT = 0;
+function toast(text) {
+  const el = $('hud-toast');
+  el.textContent = text;
+  el.classList.add('on');
+  toastT = 1.3;
+}
+function updateItemUi(dt) {
+  if (toastT > 0) {
+    toastT -= dt;
+    if (toastT <= 0) $('hud-toast').classList.remove('on');
+  }
+  const p = race.player;
+  const icon = race.items ? race.items.slotIcon(p) : null;
+  const cnt = icon && p.itemRollT <= 0 && p.itemCount > 1 ? p.itemCount : 0;
+  // Rolling clicks.
+  if (p.itemRollT > 0) {
+    rollSound += dt;
+    if (rollSound > 0.085) { rollSound = 0; sfx.play('roll', Math.floor(Math.random() * 4)); haptics.play('roll'); }
+  }
+  const key = `${icon}|${cnt}`;
+  if (key !== lastIcon) {
+    lastIcon = key;
+    if (!itemSlots.length) {
+      const tc = input.itemCanvas;
+      if (tc) itemSlots.push({ canvas: tc, count: input.itemCount, btn: tc.parentElement });
+      const hc = document.querySelector('#hud-item canvas');
+      itemSlots.push({ canvas: hc, count: document.querySelector('#hud-item span'), btn: $('hud-item') });
+      if (!tc) $('hud-item').classList.add('show');
+    }
+    for (const s of itemSlots) {
+      const ctx = s.canvas.getContext('2d');
+      if (icon) drawItemIcon(ctx, icon, 96);
+      else ctx.clearRect(0, 0, 96, 96);
+      s.count.textContent = cnt ? `x${cnt}` : '';
+      s.btn.classList.toggle('has', !!icon && p.itemRollT <= 0);
+      s.btn.classList.toggle('pulse', !!icon && p.itemRollT <= 0);
+    }
+  }
+}
+
+const hudEls = { lap: $('hud-lap'), place: $('hud-place'), speed: $('hud-speed'), count: $('hud-count'), wrong: $('hud-wrong'), coins: $('hud-coins') };
 const last = {};
 function setText(key, text, html = false) {
   if (last[key] === text) return;
@@ -326,6 +388,7 @@ function updateHud() {
   const place = race.placeOf(p);
   setText('place', `${place}<small>${ordinal(place).replace(/\d+/, '')}</small>`, true);
   setText('speed', `${p.kmh} KM/H`);
+  setText('coins', `COINS ${p.coins}/10`);
   setText('count', race.countdownText);
   const w = race.wrongWay ? 'block' : 'none';
   if (last.wrongDisp !== w) {
@@ -351,6 +414,7 @@ function tick(dt) {
     if (n === 6) acc = 0;
     race.updateVisuals(dt);
     updateHud();
+    updateItemUi(dt);
     sfx.update(race.player, race.S, true);
     drawFx(dt);
     if (race.phase === 'finished' && !resultsShown && race.time - race.finishedAt > 2.8) showResults();

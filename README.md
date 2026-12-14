@@ -36,3 +36,9 @@ The racing code lives in the separate kart-engine repo. This repo holds a pinned
 ## Sound and haptics
 
 Sound, music and haptics have toggles on the title and pause screens. On iPhone the silent switch mutes web audio, so flip it to ring. Haptics use the vibration API on Android. iPhone Safari has no vibration API, so a workaround is used that may or may not work on your phone.
+
+## Items
+
+Drive through the purple ? boxes to get an item. Press the item button (above DRIFT on a phone, E or Ctrl on a keyboard) to use it. Hold BRAKE while pressing to throw or drop it behind you.
+
+Fruit Jar, Triple Jars, Eviction Notice, Pothole, Soapbox Boost, Triple Boost, Honk and Golden Hippo. Run over arrow pads for a boost, grab coins for a little extra top speed, and steer around oil slicks and cones. CPU racers use items too, but go easy on you.
