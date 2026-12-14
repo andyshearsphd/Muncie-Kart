@@ -32,3 +32,7 @@ Useful in testing: `?auto=rocky` starts a race immediately as that racer (ids ar
 ## How it is built
 
 The racing code lives in the separate kart-engine repo. This repo holds a pinned copy in `engine/` (run `tools/sync-engine.sh` to refresh it from a kart-engine checkout). The game itself is `js/main.js` (screens, HUD), `js/roster.js` (racers) and `js/tracks/` (track data).
+
+## Sound and haptics
+
+Sound, music and haptics have toggles on the title and pause screens. On iPhone the silent switch mutes web audio, so flip it to ring. Haptics use the vibration API on Android. iPhone Safari has no vibration API, so a workaround is used that may or may not work on your phone.

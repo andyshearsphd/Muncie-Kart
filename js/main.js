@@ -1,5 +1,5 @@
 // Muncie Kart: screens, HUD and the main loop. The racing itself lives in the engine.
-import { LowResRenderer, Input, Race, SpriteBaker, Track, STEP } from '../engine/src/index.js';
+import { LowResRenderer, Input, Race, SpriteBaker, Track, Sfx, Haptics, STEP } from '../engine/src/index.js';
 import { ROSTER, CLASS_INFO } from './roster.js';
 import { MCCULLOCH } from './tracks/mcculloch.js';
 
@@ -31,6 +31,20 @@ const shuffle = (a) => {
   return b;
 };
 
+// Speed tuning for this game: karts run 1.4x the engine's base speed.
+const SPEED_SCALE = 1.4;
+const CAMERA = { dist: 7.4, height: 3.3, fov: 64, fovSpeed: 12, fovBoost: 10 };
+
+let settings = { sound: true, music: true, haptics: true };
+try {
+  Object.assign(settings, JSON.parse(localStorage.getItem('muncie-kart-settings') || '{}'));
+} catch (e) { /* storage can be unavailable */ }
+const saveSettings = () => {
+  try { localStorage.setItem('muncie-kart-settings', JSON.stringify(settings)); } catch (e) { /* ignore */ }
+};
+const sfx = new Sfx({ sound: settings.sound, music: settings.music });
+const haptics = new Haptics({ enabled: settings.haptics });
+
 let renderer;
 let input;
 let track;
@@ -41,6 +55,7 @@ let pick = ROSTER[0].id;
 let menuT = 0;
 let acc = 0;
 let resultsShown = false;
+let lastCount = '';
 
 function makeRace(playerId) {
   if (race) race.dispose();
@@ -54,7 +69,8 @@ function makeRace(playerId) {
     atlas: atlases.get(r.id),
     isPlayer: r.id === playerId,
   }));
-  race = new Race({ renderer, track, entries, input });
+  race = new Race({ renderer, track, entries, input, speedScale: SPEED_SCALE, camera: CAMERA });
+  lastCount = '';
   resultsShown = false;
   acc = 0;
 }
@@ -91,6 +107,7 @@ function setPick(id) {
 }
 
 function toMenu(screen) {
+  sfx.resume();
   state = 'menu';
   hud.classList.remove('show');
   input.showTouch(false);
@@ -127,11 +144,112 @@ function setPaused(on) {
   if (on && state === 'race') {
     state = 'paused';
     input.showTouch(false);
+    sfx.update(null, 1, false);
+    sfx.suspend();
+    drawFx(0);
     show('pause');
   } else if (!on && state === 'paused') {
     state = 'race';
+    sfx.resume();
     input.showTouch(true);
     show(null);
+  }
+}
+
+// ---------- settings, sound, haptics ----------
+
+const SETTING_LABELS = { sound: 'SOUND', music: 'MUSIC', haptics: 'HAPTICS' };
+function buildSettings() {
+  for (const id of ['settings-title', 'settings-pause']) {
+    const box = $(id);
+    box.innerHTML = '';
+    for (const key of Object.keys(SETTING_LABELS)) {
+      const b = document.createElement('button');
+      b.className = 'mid';
+      b.dataset.key = key;
+      b.addEventListener('click', () => {
+        settings[key] = !settings[key];
+        if (key === 'sound') sfx.setSound(settings.sound);
+        if (key === 'music') sfx.setMusic(settings.music);
+        if (key === 'haptics') {
+          haptics.enabled = settings.haptics;
+          haptics.play('tick');
+        }
+        saveSettings();
+        refreshSettings();
+      });
+      box.appendChild(b);
+    }
+  }
+  refreshSettings();
+}
+function refreshSettings() {
+  for (const b of document.querySelectorAll('.settings button')) {
+    const on = settings[b.dataset.key];
+    b.textContent = `${SETTING_LABELS[b.dataset.key]} ${on ? 'ON' : 'OFF'}`;
+    b.classList.toggle('off', !on);
+  }
+}
+
+// Browsers only allow sound after a tap, so the first touch or key press unlocks it.
+function unlockAudio() {
+  sfx.unlock();
+  if (sfx.ready) {
+    sfx.startMusic();
+    window.removeEventListener('pointerdown', unlockAudio);
+    window.removeEventListener('keydown', unlockAudio);
+    window.removeEventListener('touchend', unlockAudio);
+  }
+}
+window.addEventListener('pointerdown', unlockAudio);
+window.addEventListener('touchend', unlockAudio);
+window.addEventListener('keydown', unlockAudio);
+
+function handleEvents() {
+  for (const e of race.takeEvents()) {
+    switch (e.type) {
+      case 'go': sfx.play('go'); haptics.play('go'); break;
+      case 'hop': sfx.play('hop'); haptics.play('hop'); break;
+      case 'tier': sfx.play('tier', e.tier); haptics.play('tier'); break;
+      case 'boost': sfx.play('boost'); haptics.play('boost'); break;
+      case 'wall': sfx.play('wall'); haptics.play('wall'); break;
+      case 'bump': sfx.play('bump'); haptics.play('bump'); break;
+      case 'player-finish': sfx.play('finish'); haptics.play('finish'); break;
+      default: break;
+    }
+  }
+  const c = race.countdownText;
+  if (c !== lastCount) {
+    if (/^\d$/.test(c)) { sfx.play('beep'); haptics.play('tick'); }
+    lastCount = c;
+  }
+}
+
+// Speed lines at the screen edges when going fast or boosting.
+const fx = $('fx');
+const fctx = fx.getContext('2d');
+const fxLines = Array.from({ length: 24 }, (_, i) => ({ a: (i / 24) * Math.PI * 2 + (Math.random() - 0.5) * 0.18, p: Math.random(), s: 0.6 + Math.random() * 0.8 }));
+function drawFx(dt) {
+  fctx.clearRect(0, 0, fx.width, fx.height);
+  if (state !== 'race') return;
+  const p = race.player;
+  const frac = Math.abs(p.spd) / (race.S * 36);
+  const inten = Math.min(1, Math.max(0, (frac - 0.7) / 0.3)) * 0.5 + (p.boostT > 0 ? 0.5 : 0);
+  if (inten < 0.03) return;
+  const cx = fx.width / 2;
+  const cy = fx.height * 0.47;
+  const R = Math.hypot(fx.width, fx.height) / 2;
+  fctx.lineCap = 'round';
+  for (const l of fxLines) {
+    l.p = (l.p + dt * (1.1 + inten * 2.4) * l.s) % 1;
+    const r0 = (0.55 + l.p * 0.5) * R;
+    const r1 = r0 + (0.06 + inten * 0.22) * R;
+    fctx.strokeStyle = `rgba(255,255,255,${(0.1 + inten * 0.4) * (1 - l.p * 0.5)})`;
+    fctx.lineWidth = 1.5;
+    fctx.beginPath();
+    fctx.moveTo(cx + Math.cos(l.a) * r0, cy + Math.sin(l.a) * r0 * 0.85);
+    fctx.lineTo(cx + Math.cos(l.a) * r1, cy + Math.sin(l.a) * r1 * 0.85);
+    fctx.stroke();
   }
 }
 
@@ -226,17 +344,21 @@ function tick(dt) {
     let n = 0;
     while (acc >= STEP && n < 6) {
       race.update(STEP);
-      race.takeEvents();
+      handleEvents();
       acc -= STEP;
       n++;
     }
     if (n === 6) acc = 0;
     race.updateVisuals(dt);
     updateHud();
+    sfx.update(race.player, race.S, true);
+    drawFx(dt);
     if (race.phase === 'finished' && !resultsShown && race.time - race.finishedAt > 2.8) showResults();
   } else if (state === 'menu') {
     menuT += dt;
     race.attractCamera(menuT);
+    sfx.update(null, 1, false);
+    drawFx(dt);
   } else if (state === 'paused') {
     // frozen frame
   } else if (state === 'loading') {
@@ -270,6 +392,7 @@ async function boot() {
   for (const r of ROSTER) atlases.set(r.id, baker.bake(r.build));
   baker.dispose();
   buildSelect();
+  buildSettings();
   prepMap();
 
   const auto = params.get('auto');
@@ -298,6 +421,8 @@ async function boot() {
   window.__mk = {
     get race() { return race; },
     get state() { return state; },
+    get sfx() { return sfx; },
+    get haptics() { return haptics; },
     startRace,
     pick: (id) => setPick(id),
     advance(seconds, withRender = true) {
