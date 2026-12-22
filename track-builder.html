@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3d1a63">
+<title>Muncie Kart Track Builder</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/builder.css">
+</head>
+<body>
+<header>
+  <h1>Track Builder</h1>
+  <a href="index.html">Back to the game</a>
+</header>
+<main>
+  <section id="drop">
+    <p class="lead">Draw a lap in Google Earth, then open the file here and drive it.</p>
+    <label class="btn big" for="file">OPEN A MAP FILE</label>
+    <input type="file" id="file">
+    <p class="small">KMZ or KML from Google Earth, or GeoJSON from QGIS or ArcGIS Pro. The file stays on this device.</p>
+    <p id="error" role="alert"></p>
+  </section>
+
+  <section id="work" hidden>
+    <div class="cols">
+      <div class="map">
+        <canvas id="map" width="1200" height="900"></canvas>
+        <p class="small" id="legend">North is up. The dashed line is what you drew. The red bar is the start, and the arrow shows which way the race goes.</p>
+      </div>
+      <div class="side">
+        <div id="tune">
+        <label class="field">Name <input type="text" id="name" maxlength="40"></label>
+        <label class="field">Lap length <output id="lap-out"></output><input type="range" id="lap" min="900" max="3200" step="50" value="1650"></label>
+        <label class="field">Road width <output id="width-out"></output><input type="range" id="width" min="13" max="30" step="1" value="19"></label>
+        <label class="check"><input type="checkbox" id="reverse"> Race the other way around</label>
+        </div>
+        <div id="report" aria-live="polite"></div>
+        <button class="btn big" id="drive">DRIVE IT</button>
+        <button class="btn" id="save">SAVE TRACK FILE</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="help">
+    <h2>How to draw one</h2>
+    <ol>
+      <li>In Google Earth, use the path tool to click along the road, in the direction karts should drive. Come back around to where you began.</li>
+      <li>Add pins where you want things to happen, and name them from the list below.</li>
+      <li>Export it. On the web that is <b>File, Export as KML file</b>. In Google Earth Pro, right-click the folder and choose <b>Save Place As</b>, which makes a KMZ.</li>
+      <li>Open the file here.</li>
+    </ol>
+    <p>Not sure how it looks when it is done? Open <a href="tracks-src/mcculloch-park.kml" download>the McCulloch Park drawing</a> in Google Earth. It is an invented layout with working pins.</p>
+    <h2>Pin names</h2>
+    <table>
+      <tr><th>Name the pin</th><th>What happens there</th></tr>
+      <tr><td>start</td><td>The start line. Put it on a straight.</td></tr>
+      <tr><td>hill 40</td><td>A hill 40 feet high. Write <i>hill 12m</i> for meters.</td></tr>
+      <tr><td>height 40</td><td>The road is 40 feet up here and blends to the next height pin. Use a few for an exact profile.</td></tr>
+      <tr><td>jump, jump 12</td><td>A ramp, 10 feet high unless you say. Leave a straight after it.</td></tr>
+      <tr><td>bank 15</td><td>A banked corner, 15 degrees.</td></tr>
+      <tr><td>dirt, brick, sand, mud, gravel, grass, wood, ice, water, asphalt</td><td>The road changes to this, until the next one of these pins.</td></tr>
+      <tr><td>width 70</td><td>The road is 70 feet wide from here on.</td></tr>
+      <tr><td>items, boost, coins, oil, cones</td><td>Item boxes, a boost pad, a line of coins, a slick, a row of cones. Any kind you leave out is placed for you.</td></tr>
+      <tr><td>sign FUNNEL CAKE</td><td>A billboard with those words.</td></tr>
+      <tr><td>bridge start, bridge end</td><td>Raised road, for a lap that crosses over itself. Put one pin before the crossing and one after, on the road that goes over the top. It lifts itself about 28 feet, or add a height pin in the middle.</td></tr>
+      <tr><td>no walls, walls</td><td>Open edges from the first pin to the second. Drive off and you are put back.</td></tr>
+      <tr><td>anything else</td><td>A landmark beside the road with that name. Barn, water tower, house, tent, Ferris wheel, grandstand, shelter and scoreboard get their own shape. The rest become a building with a sign.</td></tr>
+    </table>
+    <p>In QGIS or ArcGIS Pro you can draw the road in pieces and use fields named <i>surface, width, height, bank</i> and <i>bridge</i> instead of pins. Export in WGS 84.</p>
+    <p class="small">Real corners are too sharp for karts, so the builder rounds them, and it squeezes or stretches the whole lap to the length you pick. Google Earth paths do not carry the height of the ground, so hills come from your pins.</p>
+  </section>
+</main>
+<script type="module" src="js/builder.js"></script>
+</body>
+</html>

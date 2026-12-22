@@ -1,12 +1,13 @@
 // Muncie Kart: screens, HUD and the main loop. The racing itself lives in the engine.
-import { LowResRenderer, Input, Race, SpriteBaker, Track, Sfx, Haptics, STEP, drawItemIcon, ITEM_LABEL } from '../engine/src/index.js';
+import { LowResRenderer, Input, Race, SpriteBaker, Track, Sfx, Haptics, STEP, drawItemIcon, ITEM_LABEL, TrackData, SURFACES } from '../engine/src/index.js';
 import { ROSTER, CLASS_INFO } from './roster.js';
-import { MCCULLOCH } from './tracks/mcculloch.js';
+import { TRACKS, loadMyTrack } from './tracks/index.js';
+import { VERSION } from './version.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
-const screens = { loading: $('loading'), title: $('title'), select: $('select'), pause: $('pause'), results: $('results') };
+const screens = { loading: $('loading'), title: $('title'), select: $('select'), tracks: $('tracks'), pause: $('pause'), results: $('results') };
 function show(name) {
   for (const [k, el] of Object.entries(screens)) el.classList.toggle('show', k === name);
 }
@@ -52,11 +53,25 @@ const atlases = new Map();
 let race = null;
 let state = 'loading'; // loading, menu, race, paused
 let pick = ROSTER[0].id;
+let trackPick = TRACKS[0].id;
 let menuT = 0;
 let acc = 0;
 let resultsShown = false;
 let lastCount = '';
 let rollSound = -1;
+
+const allTracks = () => {
+  const mine = loadMyTrack();
+  return mine ? [...TRACKS, mine] : TRACKS;
+};
+
+function useTrack(id) {
+  const def = allTracks().find((t) => t.id === id) || TRACKS[0];
+  trackPick = def.id;
+  if (track && track.def.id === def.id && def.id !== 'mine') return;
+  track = new Track(def);
+  prepMap();
+}
 
 function makeRace(playerId) {
   if (race) race.dispose();
@@ -108,16 +123,85 @@ function setPick(id) {
   $('pick-info').textContent = `${r.name}: ${CLASS_INFO[r.cls].label} kart, ${CLASS_INFO[r.cls].note.toLowerCase()}`;
 }
 
+// Draw a track's outline, for the menu cards.
+function trackPicture(def) {
+  const c = document.createElement('canvas');
+  c.width = 260;
+  c.height = 160;
+  const x = c.getContext('2d');
+  const t = new TrackData(def);
+  const b = t.bounds;
+  const s = Math.min(224 / (b.maxX - b.minX), 124 / (b.maxZ - b.minZ));
+  const px = (i) => 130 + (t.px[i] - (b.minX + b.maxX) / 2) * s;
+  const pz = (i) => 80 + (t.pz[i] - (b.minZ + b.maxZ) / 2) * s;
+  x.lineJoin = x.lineCap = 'round';
+  x.strokeStyle = '#3d1a63';
+  x.lineWidth = 15;
+  x.beginPath();
+  for (let i = 0; i < t.N; i += 4) x.lineTo(px(i), pz(i));
+  x.closePath();
+  x.stroke();
+  x.lineWidth = 9;
+  for (let i = 0; i < t.N; i += 4) {
+    x.strokeStyle = t.surf[i] === 'asphalt' ? '#ffffff' : SURFACES[t.surf[i]].base;
+    x.beginPath();
+    x.moveTo(px(i), pz(i));
+    x.lineTo(px((i + 5) % t.N), pz((i + 5) % t.N));
+    x.stroke();
+  }
+  x.save();
+  x.translate(px(0), pz(0));
+  x.rotate(Math.atan2(t.tz[0], t.tx[0]));
+  x.fillStyle = '#e63946';
+  x.fillRect(-3, -10, 6, 20);
+  x.restore();
+  return c;
+}
+
+function buildTracks() {
+  const grid = $('track-grid');
+  grid.innerHTML = '';
+  for (const def of allTracks()) {
+    const card = document.createElement('div');
+    card.className = 'tcard';
+    card.dataset.id = def.id;
+    const nm = document.createElement('div');
+    nm.className = 'nm';
+    nm.textContent = def.short || def.name;
+    const bl = document.createElement('div');
+    bl.className = 'bl';
+    bl.textContent = def.blurb || '';
+    card.append(trackPicture(def), nm, bl);
+    card.addEventListener('click', () => pickTrack(def.id));
+    grid.appendChild(card);
+  }
+  pickTrack(trackPick, false);
+}
+
+function pickTrack(id, redraw = true) {
+  const changed = id !== trackPick;
+  trackPick = id;
+  for (const c of $('track-grid').children) c.classList.toggle('sel', c.dataset.id === id);
+  // Show the chosen track behind the menu.
+  if (redraw && changed) {
+    useTrack(id);
+    makeRace(pick);
+  }
+}
+
 function toMenu(screen) {
   sfx.resume();
   state = 'menu';
   hud.classList.remove('show');
   input.showTouch(false);
+  useTrack(trackPick);
   makeRace(pick);
+  if (screen === 'tracks') buildTracks();
   show(screen);
 }
 
 function startRace() {
+  useTrack(trackPick);
   makeRace(pick);
   state = 'race';
   show(null);
@@ -232,6 +316,14 @@ function handleEvents() {
       case 'blocked': sfx.play('blocked'); haptics.play('blocked'); break;
       case 'honked': sfx.play('bump'); haptics.play('bump'); break;
       case 'cone': sfx.play('cone'); haptics.play('cone'); break;
+      case 'launch':
+        if (e.kind === 'stall') { sfx.play('stall'); haptics.play('wall'); toast('TOO EARLY!'); }
+        else { sfx.play('launch', e.kind); haptics.play('boost'); toast(e.kind === 'perfect' ? 'PERFECT START!' : 'GOOD START!'); }
+        break;
+      case 'takeoff': sfx.play('takeoff'); break;
+      case 'trick': sfx.play('trick'); haptics.play('tier'); break;
+      case 'land': sfx.play('land', e.airT); haptics.play(e.trick ? 'boost' : 'bump'); break;
+      case 'rescue': sfx.play('get'); toast('BACK ON THE ROAD'); break;
       case 'nice-hit': sfx.play('nicehit'); haptics.play('nicehit'); toast('NICE HIT!'); break;
       default: break;
     }
@@ -373,7 +465,7 @@ function updateItemUi(dt) {
   }
 }
 
-const hudEls = { lap: $('hud-lap'), place: $('hud-place'), speed: $('hud-speed'), count: $('hud-count'), wrong: $('hud-wrong'), coins: $('hud-coins') };
+const hudEls = { lap: $('hud-lap'), place: $('hud-place'), speed: $('hud-speed'), count: $('hud-count'), wrong: $('hud-wrong'), coins: $('hud-coins'), tip: $('hud-tip') };
 const last = {};
 function setText(key, text, html = false) {
   if (last[key] === text) return;
@@ -390,6 +482,7 @@ function updateHud() {
   setText('speed', `${p.kmh} KM/H`);
   setText('coins', `COINS ${p.coins}/10`);
   setText('count', race.countdownText);
+  setText('tip', race.phase === 'countdown' ? (race.countT > 1.2 ? 'WAIT FOR THE 1...' : 'HOLD GAS!') : '');
   const w = race.wrongWay ? 'block' : 'none';
   if (last.wrongDisp !== w) {
     last.wrongDisp = w;
@@ -420,7 +513,7 @@ function tick(dt) {
     if (race.phase === 'finished' && !resultsShown && race.time - race.finishedAt > 2.8) showResults();
   } else if (state === 'menu') {
     menuT += dt;
-    race.attractCamera(menuT);
+    race.attractCamera(menuT, 30, 9, dt);
     sfx.update(null, 1, false);
     drawFx(dt);
   } else if (state === 'paused') {
@@ -451,23 +544,29 @@ async function boot() {
   }
   input = new Input({ root: document.body });
   input.showTouch(false);
-  track = new Track(MCCULLOCH);
   const baker = new SpriteBaker();
   for (const r of ROSTER) atlases.set(r.id, baker.bake(r.build));
   baker.dispose();
   buildSelect();
   buildSettings();
-  prepMap();
+  $('version').textContent = `VERSION ${VERSION}`;
 
   const auto = params.get('auto');
   if (auto && ROSTER.some((r) => r.id === auto)) pick = auto;
+  const wanted = params.get('track');
+  if (wanted && allTracks().some((t) => t.id === wanted)) trackPick = wanted;
+  useTrack(trackPick);
   makeRace(pick);
   state = 'menu';
   if (auto) startRace();
+  else if (params.get('go') === 'tracks') { buildTracks(); show('tracks'); }
   else show('title');
 
   $('btn-start').addEventListener('click', () => show('select'));
-  $('btn-race').addEventListener('click', startRace);
+  $('btn-race').addEventListener('click', () => { buildTracks(); show('tracks'); });
+  $('btn-go').addEventListener('click', startRace);
+  $('btn-back').addEventListener('click', () => show('select'));
+  $('btn-track').addEventListener('click', () => toMenu('tracks'));
   $('btn-pause').addEventListener('click', () => setPaused(true));
   $('btn-resume').addEventListener('click', () => setPaused(false));
   $('btn-quit').addEventListener('click', () => toMenu('select'));
@@ -489,6 +588,7 @@ async function boot() {
     get haptics() { return haptics; },
     startRace,
     pick: (id) => setPick(id),
+    track: (id) => pickTrack(id),
     advance(seconds, withRender = true) {
       const steps = Math.round(seconds / STEP);
       for (let i = 0; i < steps; i++) {

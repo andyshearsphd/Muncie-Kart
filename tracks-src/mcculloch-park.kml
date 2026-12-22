@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>McCulloch Park Soapbox Run</name>
+    <Style id="road"><LineStyle><color>ffad448e</color><width>6</width></LineStyle></Style>
+    <Placemark><name>track</name><styleUrl>#road</styleUrl><LineString><tessellate>1</tessellate><coordinates>-85.3781626,40.2055193,0 -85.3778994,40.2055091,0 -85.3776359,40.2055039,0 -85.3773912,40.2055019,0 -85.3771276,40.2055012,0 -85.3768641,40.2055022,0 -85.3766005,40.2055054,0 -85.3763371,40.2055102,0 -85.3760736,40.2055160,0 -85.3758290,40.2055216,0 -85.3755655,40.2055277,0 -85.3753021,40.2055347,0 -85.3750388,40.2055432,0 -85.3747756,40.2055543,0 -85.3745124,40.2055646,0 -85.3742679,40.2055726,0 -85.3740051,40.2055877,0 -85.3737448,40.2056188,0 -85.3734890,40.2056676,0 -85.3732368,40.2057264,0 -85.3730109,40.2057985,0 -85.3727899,40.2059080,0 -85.3726086,40.2060547,0 -85.3724633,40.2062235,0 -85.3723607,40.2064098,0 -85.3723257,40.2066098,0 -85.3723609,40.2067957,0 -85.3724491,40.2069864,0 -85.3725850,40.2071595,0 -85.3727743,40.2072997,0 -85.3729979,40.2074066,0 -85.3732409,40.2074846,0 -85.3734789,40.2075274,0 -85.3737419,40.2075292,0 -85.3740011,40.2074939,0 -85.3742518,40.2074318,0 -85.3744899,40.2073454,0 -85.3746917,40.2072158,0 -85.3748564,40.2070766,0 -85.3750435,40.2069341,0 -85.3752672,40.2068277,0 -85.3755059,40.2067421,0 -85.3757577,40.2066831,0 -85.3760010,40.2066777,0 -85.3762406,40.2067585,0 -85.3764442,40.2068869,0 -85.3766351,40.2070267,0 -85.3768230,40.2071686,0 -85.3769878,40.2073267,0 -85.3771401,40.2074741,0 -85.3773268,40.2076167,0 -85.3775533,40.2077193,0 -85.3777996,40.2077911,0 -85.3780557,40.2078385,0 -85.3783175,40.2078601,0 -85.3785616,40.2078509,0 -85.3788182,40.2078056,0 -85.3790636,40.2077320,0 -85.3792940,40.2076339,0 -85.3795021,40.2075100,0 -85.3796624,40.2073682,0 -85.3797963,40.2071938,0 -85.3798957,40.2070063,0 -85.3799592,40.2068097,0 -85.3799752,40.2066078,0 -85.3799404,40.2064071,0 -85.3798716,40.2062266,0 -85.3797596,40.2060434,0 -85.3795999,40.2058828,0 -85.3793988,40.2057522,0 -85.3791730,40.2056480,0 -85.3789296,40.2055711,0 -85.3786891,40.2055376,0 -85.3784260,40.2055270,0 -85.3781626,40.2055193,0</coordinates></LineString></Placemark>
+    <Placemark><name>start</name><Point><coordinates>-85.3781626,40.2055193,0</coordinates></Point></Placemark>
+    <Placemark><name>height 190</name><Point><coordinates>-85.3788381,40.2055540,0</coordinates></Point></Placemark>
+    <Placemark><name>height 190</name><Point><coordinates>-85.3777865,40.2055064,0</coordinates></Point></Placemark>
+    <Placemark><name>height 10</name><Point><coordinates>-85.3740238,40.2055862,0</coordinates></Point></Placemark>
+    <Placemark><name>height 0</name><Point><coordinates>-85.3726945,40.2059779,0</coordinates></Point></Placemark>
+    <Placemark><name>height 3</name><Point><coordinates>-85.3746917,40.2072158,0</coordinates></Point></Placemark>
+    <Placemark><name>height 92</name><Point><coordinates>-85.3781300,40.2078475,0</coordinates></Point></Placemark>
+    <Placemark><name>height 177</name><Point><coordinates>-85.3798044,40.2061071,0</coordinates></Point></Placemark>
+    <Placemark><name>asphalt</name><Point><coordinates>-85.3781626,40.2055193,0</coordinates></Point></Placemark>
+    <Placemark><name>dirt</name><Point><coordinates>-85.3729812,40.2073999,0</coordinates></Point></Placemark>
+    <Placemark><name>asphalt</name><Point><coordinates>-85.3745369,40.2073213,0</coordinates></Point></Placemark>
+    <Placemark><name>jump 8</name><Point><coordinates>-85.3758854,40.2055203,0</coordinates></Point></Placemark>
+    <Placemark><name>bank 13</name><Point><coordinates>-85.3730109,40.2057985,0</coordinates></Point></Placemark>
+  </Document>
+</kml>

@@ -25,7 +25,7 @@
     <h1 class="logo"><span>MUNCIE</span><span class="k">KART</span></h1>
     <button id="btn-start" class="big">START</button>
     <div class="settings" id="settings-title"></div>
-    <div class="wip">Work in progress</div>
+    <div class="wip"><span id="version"></span>Work in progress</div>
   </div>
 </section>
 
@@ -34,7 +34,17 @@
   <div id="grid"></div>
   <div class="select-bar">
     <div id="pick-info"></div>
-    <button id="btn-race" class="big">RACE</button>
+    <button id="btn-race" class="big">NEXT</button>
+  </div>
+</section>
+
+<section id="tracks" class="screen">
+  <h2 class="head">PICK A TRACK</h2>
+  <div id="track-grid"></div>
+  <div class="select-bar">
+    <button id="btn-back" class="mid">BACK</button>
+    <a id="btn-builder" class="mid" href="track-builder.html">BUILD A TRACK</a>
+    <button id="btn-go" class="big">RACE</button>
   </div>
 </section>
 
@@ -47,6 +57,7 @@
   <div id="hud-toast"></div>
   <div id="hud-item"><canvas width="96" height="96"></canvas><span></span></div>
   <div id="hud-count"></div>
+  <div id="hud-tip"></div>
   <div id="hud-wrong">WRONG WAY</div>
   <button id="btn-pause" aria-label="Pause">II</button>
 </div>
@@ -66,6 +77,7 @@
     <ol id="res-list"></ol>
     <div class="row">
       <button id="btn-again" class="big">RACE AGAIN</button>
+      <button id="btn-track" class="mid">CHANGE TRACK</button>
       <button id="btn-change" class="mid">CHANGE RACER</button>
     </div>
   </div>
