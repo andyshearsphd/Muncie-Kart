@@ -447,3 +447,6 @@ button.mode .bl { font-size: clamp(9px, 2.4vmin, 13px); font-weight: 700; letter
 #confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 #confetti i { position: absolute; top: -5%; width: 9px; height: 14px; animation: fall 3s linear infinite; }
 @keyframes fall { to { transform: translateY(112vh) rotate(720deg); } }
+
+.step canvas.jump { animation: jump 0.55s ease-in-out infinite alternate; }
+@keyframes jump { to { transform: translateY(-12%); } }

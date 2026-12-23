@@ -437,6 +437,27 @@ function showResults() {
   show('results');
 }
 
+// Podium poses: the winner spins and bounces, the others wave the front of the kart about.
+function winPose(id, place) {
+  const atlas = atlases.get(id);
+  const frames = Array.from({ length: 16 }, (_, k) => atlas.frameCanvas(k));
+  const c = document.createElement('canvas');
+  c.width = frames[0].width;
+  c.height = frames[0].height;
+  if (place === 0) c.className = 'jump';
+  let n = 0;
+  const paint = () => {
+    if (n && !c.isConnected) { clearInterval(timer); return; }
+    const x = c.getContext('2d');
+    x.clearRect(0, 0, c.width, c.height);
+    x.drawImage(frames[place === 0 ? (8 + n) % 16 : 8 + [0, 1, 0, -1][Math.floor(n / 2) % 4]], 0, 0);
+    n++;
+  };
+  const timer = setInterval(paint, 110);
+  paint();
+  return c;
+}
+
 function showPodium() {
   const order = Object.entries(run.points).sort((a, b) => b[1] - a[1] || run.field.indexOf(a[0]) - run.field.indexOf(b[0]));
   const place = order.findIndex(([id]) => id === pick) + 1;
@@ -446,7 +467,7 @@ function showPodium() {
   for (const k of [1, 0, 2]) {
     const [id, p] = order[k];
     const col = el('div', `step s${k + 1}${id === pick ? ' me' : ''}`);
-    col.append(atlases.get(id).frameCanvas(8), el('div', 'block', String(k + 1)), el('div', 'nm', racer(id).name), el('div', 'bl', `${p} points`));
+    col.append(winPose(id, k), el('div', 'block', String(k + 1)), el('div', 'nm', racer(id).name), el('div', 'bl', `${p} points`));
     box.appendChild(col);
   }
   $('podium-title').textContent = place === 1 ? `YOU WON ${run.cup.name}!` : place <= 3 ? `${ordinal(place).toUpperCase()} IN ${run.cup.name}` : `${ordinal(place).toUpperCase()} PLACE. RUN IT BACK?`;
@@ -537,7 +558,7 @@ function handleEvents() {
       case 'item-roll': rollSound = 0; break;
       case 'item-get': sfx.play('get'); haptics.play('get'); toast(ITEM_LABEL[e.item].toUpperCase()); break;
       case 'item-use':
-        if (e.item === 'honk') { sfx.play('honk'); haptics.play('honk'); }
+        if (e.item === 'honk') { sfx.play('horn', ROSTER.findIndex((r) => r.id === pick)); sfx.play('honk'); haptics.play('honk'); }
         else if (e.item === 'golden') { sfx.play('golden'); haptics.play('golden'); toast('GOLDEN HIPPO!'); }
         else if (e.item === 'boost' || e.item === 'boost3') { sfx.play('boost'); haptics.play('boost'); }
         else if (e.item === 'pothole' || e.item === 'barrels') { sfx.play('drop'); haptics.play('drop'); }

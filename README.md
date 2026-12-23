@@ -8,11 +8,45 @@ All art, tracks and items are original. The look and feel are the homage.
 
 The version number is on the title screen.
 
-- Two tracks: McCulloch Park Soapbox Run (a real downhill, a jump, a banked turn and the ball diamond) and County Fair (dirt oval, midway, and a jump over the demolition derby pit). Both are invented layouts, not maps of the real places.
-- Track Builder: draw a lap in Google Earth and drive it (see below)
-- Eight racers from Muncie Kombat in three weight classes: Muncie Hippo, Painter Dude, Mad Turkey (medium), Millie, Rocky, Chucky (light), Fat Cat, Gertie (heavy)
-- One player against seven CPU racers, three laps, results screen
-- Not yet: cups, time trial, boss races, more tracks
+**Modes**
+
+- **Grand Prix:** four cups of four races. Points 10, 8, 6, 5, 4, 3, 2, 1, then a podium.
+- **Single Race:** any track against seven CPU karts, two of them your rivals.
+- **Time Trial:** three Soapbox Boosts, no item boxes, and a ghost of your best run.
+- **Pothole Patrol:** fill eight potholes and still win. Filled ones stay filled.
+- **Boss Race:** Big Bubba, The Mall Cop, Sammy Slumlord and Devil Dan, one on one.
+- **Crosstown Knockout:** one lap each of four tracks. The last two are out at every gate.
+
+Three speeds (Sunday Drive, Crosstown, Rock Crusher), and every track can be mirrored. Best times, ghosts, cups, bosses and filled potholes are kept in the browser on that device.
+
+**Tracks**
+
+| Cup | Tracks |
+| --- | --- |
+| 1, learn the town | McCulloch Park, County Fair, McGalliard Strip, University Campus |
+| 2, out of town | Prairie Creek, Cardinal Greenway, Cornbread Road, The Mall |
+| 3, working town | Shedtown, Rail Yards, White River, Gear Works |
+| 4, legends | Flying Field, Land of Giants, Minnetrista Blvd, Downtown After Dark |
+| Bonus (not in a cup) | Fieldhouse, Drag Strip Night, Snow Day |
+
+All of them are invented layouts, not maps of the real places. Storefront names are made up.
+
+**Racers:** sixteen, in three weight classes, plus three bosses who only drive in Boss Race.
+
+## Where things are
+
+| To change | Look in |
+| --- | --- |
+| A track | `js/tracks/` (one file per cup). Mostly lists: points, hills, surfaces, shortcuts, things that move, roadside props |
+| Roadside props | `js/props.js`, `js/town.js` |
+| Traffic, trains, animals | `js/models.js` |
+| Racers, rivals, bosses | `js/roster.js` |
+| Cups, points, speeds, mode names | `js/cups.js` |
+| Songs | `js/songs.js` |
+| The town map | `js/map.js`. Set `MAP_IMAGE` to a picture to replace the drawing, and `SPOTS` to move the pins |
+| Speed, steering, grip, jumps | the kart-engine repo, `src/physics.js` and `src/surfaces.js` |
+
+Check a track before pushing: `node ../kart-engine/tools/test-track.mjs js/tracks/cup1.js`
 
 ## Controls
 
@@ -31,10 +65,12 @@ Keyboard: arrows or WASD to drive, Space or Shift to drift, Esc to pause.
 - **Start boost:** press GAS while the 1 is showing and hold it. Closer to GO is better. Too early and you stall.
 - **Drift levels:** hold a slide longer for a bigger boost. Sparks go blue, then orange, then purple.
 - **Tricks:** tap DRIFT as you leave a jump for a boost when you land.
+- **Chains:** start a new boost before the last one fades and it lasts longer.
+- **Slipstream:** tuck in close behind a kart for about a second, then sling past.
 
 ## Track Builder
 
-Open `track-builder.html` (or BUILD A TRACK in the track menu). It reads KMZ and KML files from Google Earth, and GeoJSON from QGIS or ArcGIS Pro. The page lists the pin names that add hills, jumps, dirt, signs and landmarks. DRIVE IT puts the track in the game on that device. SAVE TRACK FILE makes a file you can open on your phone, or hand over to be added to the game for everyone.
+Open `track-builder.html` (or BUILD in the track menu). It reads KMZ and KML files from Google Earth, and GeoJSON from QGIS or ArcGIS Pro. The page lists the pin names that add hills, jumps, dirt, signs and landmarks. Draw a second path named `shortcut` with both ends on the road and it becomes a way through. DRIVE IT puts the track in the game on that device. SAVE TRACK FILE makes a file you can open on your phone, or hand over to be added to the game for everyone.
 
 `tracks-src/mcculloch-park.kml` is a working example to open in Google Earth.
 

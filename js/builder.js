@@ -118,6 +118,15 @@ function draw(problems) {
     c.lineTo(X(t.px[(i + 3) % t.N]), Z(t.pz[(i + 3) % t.N]));
     c.stroke();
   };
+  for (const [grow, col] of [[4, '#3d1a63'], [0, null]]) {
+    for (const B of t.branches) {
+      c.strokeStyle = col || SURFACES[B.surf[Math.floor(B.N / 2)]].base;
+      c.lineWidth = (B.halfW * 2 + grow) * s;
+      c.beginPath();
+      for (let i = 0; i < B.N; i += 2) c.lineTo(X(B.px[i]), Z(B.pz[i]));
+      c.stroke();
+    }
+  }
   for (let i = 0; i < t.N; i += 2) seg(i, (t.hw[i] * 2 + 5) * s, '#3d1a63');
   for (let i = 0; i < t.N; i += 2) {
     // Higher road is lighter.

@@ -5,7 +5,7 @@
 //   rows:  [{ p, from, to, every, side, off, turn, scale, laps, opts: [{...}, ...] }]
 //        the same prop again and again. side: 1, -1 or 0 for both
 //   crops: [{ kind, from, to, side, rows, gap, off }]        corn, hedges and so on
-import { PROPS } from './props.js';
+import { PROPS, clearLabels } from './props.js';
 import './town.js';
 
 const CROPS = {
@@ -71,9 +71,69 @@ function plantCrops(T, group, track, list) {
   }
 }
 
+// Hundreds of little landmarks would be hundreds of draw calls, which phones hate. Anything that
+// does not move gets poured into a few big meshes instead, split up along the lap so the ones
+// behind you can still be skipped.
+class Pour {
+  constructor(T) {
+    this.T = T;
+    this.solid = new Map();
+    this.signs = new Map();
+  }
+
+  /** Returns true if every part of the group went in. */
+  add(g, home, chunk) {
+    const T = this.T;
+    g.updateMatrixWorld(true);
+    const parts = [];
+    let ok = true;
+    g.traverse((o) => {
+      if (!o.isMesh) return;
+      const m = o.material;
+      if (o.isInstancedMesh || Array.isArray(m) || !(m.vertexColors || m.map)) ok = false;
+      else parts.push(o);
+    });
+    if (!ok) return false;
+    const v = new T.Vector3();
+    for (const o of parts) {
+      const m = o.material;
+      const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
+      const p = src.attributes.position;
+      const bag = m.vertexColors ? this.solid : this.signs;
+      const key = m.vertexColors ? `${home.uuid}|${!!m.userData.glow}|${chunk}` : `${home.uuid}|${m.uuid}`;
+      if (!bag.has(key)) bag.set(key, { home, material: m, pos: [], extra: [] });
+      const b = bag.get(key);
+      const extra = m.vertexColors ? src.attributes.color : src.attributes.uv;
+      for (let k = 0; k < p.count; k++) {
+        v.fromBufferAttribute(p, k).applyMatrix4(o.matrixWorld);
+        b.pos.push(v.x, v.y, v.z);
+        for (let q = 0; q < extra.itemSize; q++) b.extra.push(extra.array[k * extra.itemSize + q]);
+      }
+      if (src !== o.geometry) src.dispose();
+      o.geometry.dispose();
+    }
+    return true;
+  }
+
+  finish() {
+    const T = this.T;
+    for (const [bag, name, size] of [[this.solid, 'color', 3], [this.signs, 'uv', 2]]) {
+      for (const b of bag.values()) {
+        const g = new T.BufferGeometry();
+        g.setAttribute('position', new T.Float32BufferAttribute(b.pos, 3));
+        g.setAttribute(name, new T.Float32BufferAttribute(b.extra, size));
+        g.computeBoundingSphere();
+        b.home.add(new T.Mesh(g, b.material));
+      }
+    }
+  }
+}
+
 /** Put it all on the track. Returns the per-frame function, if anything moves. */
 export function dress({ THREE: T, group, track }) {
   const def = track.def;
+  clearLabels();
+  const pour = new Pour(T);
   const ticks = [];
   const lapG = new Map();
   const home = (laps) => {
@@ -92,8 +152,7 @@ export function dress({ THREE: T, group, track }) {
     if (o.scale) g.scale.setScalar(o.scale);
     track.stand(g, f, lat, o.turn ?? -side * (Math.PI / 2) * 0.82, o.lift ?? 0);
     if (o.level !== undefined) g.position.y = o.level;
-    home(o.laps).add(g);
-    if (g.userData.tick) ticks.push(g.userData.tick);
+    if (g.userData.tick) { home(o.laps).add(g); ticks.push(g.userData.tick); } else if (!pour.add(g, home(o.laps), Math.floor(((f % 1) + 1) % 1 * 14))) home(o.laps).add(g);
   };
   for (const [name, f, off, o] of def.props || []) put(name, f, off, o);
   for (const R of def.rows || []) {
@@ -111,6 +170,7 @@ export function dress({ THREE: T, group, track }) {
       }
     }
   }
+  pour.finish();
   if (def.crops) plantCrops(T, group, track, def.crops);
   if (def.extra) { const t = def.extra({ THREE: T, group, track, put }); if (t) ticks.push(t); }
   return ticks.length ? (dt) => { for (const t of ticks) t(dt, track); } : null;

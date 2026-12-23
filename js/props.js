@@ -77,7 +77,17 @@ export class Kit {
   }
 }
 
+// Signs with the same words share one picture. Cleared for each track.
+const signs = new Map();
+export const clearLabels = () => signs.clear();
+
 export function label(T, text, w, h, bg = '#3d1a63', fg = '#ffd23f', glow = false) {
+  const key = [text, (w / h).toFixed(1), bg, fg, glow].join('|');
+  if (!signs.has(key)) signs.set(key, signMaterial(T, text, w, h, bg, fg, glow));
+  return new T.Mesh(new T.PlaneGeometry(w, h), signs.get(key));
+}
+
+function signMaterial(T, text, w, h, bg, fg, glow) {
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = Math.max(24, Math.round((256 * h) / w));
@@ -99,7 +109,7 @@ export function label(T, text, w, h, bg = '#3d1a63', fg = '#ffd23f', glow = fals
   t.minFilter = T.LinearFilter;
   const m = new T.MeshBasicMaterial({ map: t });
   m.userData.glow = glow;
-  return new T.Mesh(new T.PlaneGeometry(w, h), m);
+  return m;
 }
 
 export const CROWD = ['#e63946', '#ffd23f', '#3a8fdc', '#ffffff', '#8e44ad', '#2fbf71', '#ff9f1c'];
