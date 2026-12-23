@@ -559,6 +559,7 @@ function handleEvents() {
       case 'item-get': sfx.play('get'); haptics.play('get'); toast(ITEM_LABEL[e.item].toUpperCase()); break;
       case 'item-use':
         if (e.item === 'honk') { sfx.play('horn', ROSTER.findIndex((r) => r.id === pick)); sfx.play('honk'); haptics.play('honk'); }
+        else if (e.item === 'outage') { sfx.play('outage'); haptics.play('golden'); toast('LIGHTS OUT UP AHEAD!'); }
         else if (e.item === 'golden') { sfx.play('golden'); haptics.play('golden'); toast('GOLDEN HIPPO!'); }
         else if (e.item === 'boost' || e.item === 'boost3') { sfx.play('boost'); haptics.play('boost'); }
         else if (e.item === 'pothole' || e.item === 'barrels') { sfx.play('drop'); haptics.play('drop'); }
@@ -591,7 +592,7 @@ function handleEvents() {
       case 'stomp': sfx.play('stomp', e.near); if (e.near > 0.6) haptics.play('wall'); shake = Math.max(shake, e.near * 0.8); break;
       case 'ufo': sfx.play('ufo'); haptics.play('golden'); toast(e.back ? 'BEAMED BACKWARD!' : 'BEAMED UP!'); break;
       case 'outage': sfx.play('outage'); haptics.play('hit'); toast('POWER OUTAGE!'); break;
-      case 'incoming': sfx.play('incoming'); toast('SEWER BILL INCOMING!'); break;
+      case 'incoming': sfx.play('incoming'); toast(`${ITEM_LABEL[e.item].toUpperCase()} INCOMING!`); break;
       case 'scratch': sfx.play(e.prize === 'nothing' ? 'blocked' : 'golden'); toast({ coins: 'SCRATCH-OFF: 5 COINS!', boost: 'SCRATCH-OFF: BIG BOOST!', golden: 'JACKPOT! GOLDEN HIPPO!', nothing: 'NOT A WINNER' }[e.prize]); break;
       case 'fill': sfx.play('get'); haptics.play('tier'); toast(`POTHOLE FILLED ${e.n}/${e.of}`); save.data.holes[track.def.id] = race.potholes.flags; save.write(); break;
       case 'nice-hit': sfx.play('nicehit'); haptics.play('nicehit'); toast('NICE HIT!'); break;

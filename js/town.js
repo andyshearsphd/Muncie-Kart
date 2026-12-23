@@ -72,6 +72,13 @@ export const TOWN = {
     for (const x of [-w / 4, 0, w / 4]) { k.box(1.2, 3.2, 1, '#ffd23f', [x, 9.2, 0]); L.ball(0.42, '#5c1a1a', [x, 10.1, 0.45]).ball(0.42, '#5c4a1a', [x, 9.2, 0.45]).ball(0.46, '#3dff7a', [x, 8.3, 0.45]); }
     return k.group(L);
   },
+  // Points the way into a shortcut. dir: 1 points right, -1 points left, as you drive at it.
+  arrow(T, { dir = 1, h = 5.4 } = {}) {
+    const k = K(T).box(0.5, h, 0.5, '#3d1a63', [-3.4, h / 2, -0.2]).box(0.5, h, 0.5, '#3d1a63', [3.4, h / 2, -0.2]);
+    const L = K(T).box(10.4, 4.4, 0.4, '#3d1a63', [0, h, 0]).box(9.8, 3.8, 0.5, '#ffd23f', [0, h, 0]);
+    for (const x of [-2.8, 0, 2.8]) L.box(2.4, 0.85, 0.3, '#e63946', [x, h + 0.75, 0.3], [0, 0, -dir * 0.72]).box(2.4, 0.85, 0.3, '#e63946', [x, h - 0.75, 0.3], [0, 0, dir * 0.72]);
+    return k.group(L);
+  },
   lamp(T, { h = 9, color = '#2b3a34', arm = false } = {}) {
     const k = K(T).tube(0.22, h, color, [0, h / 2, 0], [0, 0, 0], 0.16, 6);
     const L = K(T);
@@ -361,7 +368,7 @@ export const TOWN = {
   biggear(T, { r = 60, color = '#8b95a8', speed = 0.12 } = {}) {
     const g = new T.Group();
     const w = gearWheel(T, r, 4, color, 52);
-    w.position.y = -2.06;
+    w.position.y = -2.2;
     g.add(w);
     g.userData.tick = (dt) => { w.rotation.y -= dt * speed; };
     return g;

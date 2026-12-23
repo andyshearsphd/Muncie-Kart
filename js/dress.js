@@ -170,6 +170,20 @@ export function dress({ THREE: T, group, track }) {
       }
     }
   }
+  // Every way in gets arrows: one on the approach and one where the roads split.
+  track.branches.forEach((B) => {
+    if (B.def.arrows === false) return;
+    const i = Math.min(B.N - 1, B.head + 4);
+    const p = track.project(B.px[i], B.pz[i], B.mainIndex(i));
+    const side = Math.sign(p.lat) || 1;
+    const gap = side < 0 ? track.gapL : track.gapR;
+    let split = B.i0;
+    for (let k = 0; k < 160 && (k < 6 || gap[(B.i0 + k) % track.N]); k++) split = B.i0 + k;
+    const o = { dir: side, laps: B.def.laps };
+    const first = (B.i0 - Math.round(26 / track.ds) + track.N) % track.N;
+    if (!gap[first]) put('arrow', first / track.N, side * 0.7, { ...o, turn: -side * 0.25 });
+    put('arrow', ((split + 3) % track.N) / track.N, side * 1.6, { ...o, turn: 0, h: 4.4 });
+  });
   pour.finish();
   if (def.crops) plantCrops(T, group, track, def.crops);
   if (def.extra) { const t = def.extra({ THREE: T, group, track, put }); if (t) ticks.push(t); }
