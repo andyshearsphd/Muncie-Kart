@@ -20,7 +20,7 @@ export const SHEDTOWN = {
   surfaces: [[0, 'asphalt'], [0.16, 'gravel'], [0.3, 'asphalt'], [0.47, 'dirt'], [0.62, 'asphalt'], [0.78, 'gravel'], [0.9, 'asphalt']],
   ramps: [{ at: 0.575, len: 11, h: 2.2 }],
   branches: [
-    { from: 0.29, to: 0.475, halfWidth: 5.8, cpu: 0.5, points: [[246, -166], [206, -196], [160, -192], [122, -216]], surfaces: [[0, 'dirt'], [0.25, 'grass'], [0.7, 'dirt']], heights: [[0.45, 5]], ramps: [{ at: 0.42, len: 12, h: 4 }], wall: 'none' },
+    { from: 0.285, to: 0.535, halfWidth: 6, cpu: 0.4, points: [[240, -164], [200, -184], [150, -158], [96, -160]], surfaces: [[0, 'dirt'], [0.25, 'grass'], [0.7, 'dirt']], heights: [[0.45, 5]], ramps: [{ at: 0.42, len: 12, h: 4 }], wall: 'none' },
     { from: 0.655, to: 0.83, halfWidth: 5.4, cpu: 0.4, points: [[-92, -262], [-130, -222], [-172, -206], [-196, -170]], surfaces: [[0, 'dirt'], [0.3, 'mud'], [0.6, 'dirt']], wall: 'fence' },
   ],
   walls: [{ from: 0, to: 0.16, style: 'block' }, { from: 0.16, to: 0.62, style: 'rail' }, { from: 0.62, to: 0.9, style: 'tires' }],

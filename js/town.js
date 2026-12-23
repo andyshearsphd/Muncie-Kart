@@ -388,8 +388,18 @@ export const TOWN = {
   bigmodel(T, o = {}) { const g = new T.Group(); const p = plane(T, o); p.position.y = 2.6; p.scale.setScalar(1.5); g.add(p); return g; },
 
   // ----- giants -----
-  bunyan(T) { return giant(T, 'bunyan'); },
-  tinman(T) { return giant(T, 'tin'); },
+  // top: true leaves off the legs, for a giant whose boots are doing the stomping.
+  bunyan(T, { top = false } = {}) { return giant(T, 'bunyan', top); },
+  tinman(T, { top = false } = {}) { return giant(T, 'tin', top); },
+  devil(T) {
+    const r = '#d11f2a';
+    const k = K(T).box(4, 5, 2.6, '#1a1a22', [0, 6, 0]).box(1.6, 4, 1.8, '#1a1a22', [-1.1, 2, 0]).box(1.6, 4, 1.8, '#1a1a22', [1.1, 2, 0]).box(1.2, 4.4, 1.3, r, [-2.7, 6.4, 0.4], [-0.3, 0, -0.2]).box(1.2, 4.4, 1.3, r, [2.7, 6.4, 0.4], [-0.6, 0, 0.3]).ball(1.7, r, [0, 10, 0]).cone(0.5, 2, '#f1e4c8', [-1.1, 11.9, 0], [0, 0, 0.4]).cone(0.5, 2, '#f1e4c8', [1.1, 11.9, 0], [0, 0, -0.4]).box(1.4, 0.3, 0.2, '#ffffff', [0, 9.3, 1.6]);
+    k.box(0.3, 12, 0.3, '#ffb020', [3.6, 6, 1.6]).box(2, 0.3, 0.3, '#ffb020', [3.6, 12, 1.6]);
+    for (const x of [2.7, 3.6, 4.5]) k.cone(0.25, 1.4, '#ffb020', [x, 12.8, 1.6]);
+    const L = K(T).ball(0.32, '#ffe34a', [-0.6, 10.3, 1.5]).ball(0.32, '#ffe34a', [0.6, 10.3, 1.5]);
+    for (let i = 0; i < 9; i++) L.cone(0.9, 2.4 + (i % 3), i % 2 ? '#ff8a1a' : '#ffd23f', [Math.cos(i * 0.7) * 4.4, 1.3, Math.sin(i * 0.7) * 4.4], [0, i, 0], 5);
+    return k.group(L);
+  },
   pines(T) { const k = K(T); for (const [x, z, s] of [[-5, 0, 1], [0, -2, 1.4], [5, 0.6, 0.9]]) for (let i = 0; i < 3; i++) k.cone((3.4 - i * 0.8) * s, 5 * s, i % 2 ? '#2f7a48' : '#25663b', [x, (3.4 + i * 3) * s, z], [0, i, 0], 7); return k.group(); },
   roadhouse(T, { text = 'TIMBERS' } = {}) {
     const k = K(T);
@@ -410,7 +420,7 @@ export const TOWN = {
     return k.group();
   },
   gazebo(T) { const k = K(T).tube(5, 0.8, '#ffffff', [0, 0.4, 0], [0, 0, 0], 5, 8).cone(6.2, 3.6, '#8e44ad', [0, 7.8, 0], [0, 0, 0], 8); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.4; k.box(0.4, 6, 0.4, '#ffffff', [Math.cos(a) * 4.5, 3.4, Math.sin(a) * 4.5]); } return k.group(); },
-  flowers(T, { k: s = 0, w = 14 } = {}) { const k = K(T).box(w, 0.8, 4, '#4b8a3a', [0, 0.4, 0]); for (let i = 0; i < w * 2.4; i++) k.ball(0.42, pickOf(['#ff4fa3', '#ffd23f', '#ffffff', '#b66cff', '#ff7a1a'], i + s), [((i * 0.618) % 1 - 0.5) * w, 1.1, ((i * 0.37) % 1 - 0.5) * 3.4]); return k.group(); },
+  flowers(T, { k: s = 0, w = 14 } = {}) { const k = K(T).box(w, 0.8, 4, '#4b8a3a', [0, 0.4, 0]); for (let i = 0; i < w * 2.4; i++) k.box(0.7, 0.7, 0.7, pickOf(['#ff4fa3', '#ffd23f', '#ffffff', '#b66cff', '#ff7a1a'], i + s), [((i * 0.618) % 1 - 0.5) * w, 1, ((i * 0.37) % 1 - 0.5) * 3.4], [0.6, i, 0]); return k.group(); },
   // Cyrus Dallin's rider with open arms, on his granite block at the end of the boulevard.
   appeal(T) {
     const b = '#6f8f78';
@@ -484,13 +494,16 @@ export function plane(T, { color = '#e63946', k: n = 0, bi = false } = {}) {
   return g;
 }
 
-function giant(T, kind) {
+function giant(T, kind, top = false) {
   const tin = kind === 'tin';
   const skin = tin ? '#b9c4d2' : '#e8b48a';
   const shirt = tin ? '#aab6c6' : '#d62839';
   const legs = tin ? '#98a5b7' : '#2f4f9a';
   const k = new Kit(T);
-  for (const s of [-1, 1]) k.box(4.4, 3, 6.4, tin ? '#7f8ca0' : '#5a3a22', [s * 3.2, 1.5, 1]).box(3.6, 11, 3.6, legs, [s * 2.7, 8.4, 0]).box(3, 10, 3, shirt, [s * 6.4, 21, 1.6], [-0.5, 0, s * 0.12]).ball(1.8, skin, [s * 6.8, 16.6, 4.6]);
+  for (const s of [-1, 1]) {
+    if (!top) k.box(4.4, 3, 6.4, tin ? '#7f8ca0' : '#5a3a22', [s * 3.2, 1.5, 1]).box(3.6, 11, 3.6, legs, [s * 2.7, 8.4, 0]);
+    k.box(3, 10, 3, shirt, [s * 6.4, 21, 1.6], [-0.5, 0, s * 0.12]).ball(1.8, skin, [s * 6.8, 16.6, 4.6]);
+  }
   k.box(10, 11, 5.6, shirt, [0, 19.4, 0]).box(10.2, 1.4, 5.8, '#2b2b33', [0, 14.2, 0]).tube(1.5, 2, skin, [0, 25.6, 0]);
   if (tin) { k.tube(2.7, 5, skin, [0, 28.6, 0], [0, 0, 0], 2.7, 12).cone(3.2, 4, '#8f9cb0', [0, 33, 0], [0, 0, 0], 12).tube(0.3, 0.6, '#e63946', [0, 22, 2.9], [Math.PI / 2, 0, 0], 1.3, 8).box(0.7, 0.7, 0.3, '#1b1b22', [-1, 29.2, 2.7]).box(0.7, 0.7, 0.3, '#1b1b22', [1, 29.2, 2.7]).box(9, 5, 0.4, '#dfe6ef', [0, 18.5, 5], [-0.2, 0, 0]); } else {
     k.ball(3, skin, [0, 28.6, 0], [1, 1.1, 1]).ball(3.1, '#3a2418', [0, 27.4, 0.5], [1, 0.8, 1]).ball(2, skin, [0, 29, 1.7], [1, 0.7, 0.7]).tube(3.1, 1.8, '#d62839', [0, 31.2, 0], [0, 0, 0], 2.9, 12).ball(0.9, '#ffffff', [0, 32.8, 0]).box(0.6, 0.6, 0.3, '#1b1b22', [-1, 29.4, 2.95]).box(0.6, 0.6, 0.3, '#1b1b22', [1, 29.4, 2.95]);

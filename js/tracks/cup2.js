@@ -149,7 +149,7 @@ export const MALL = {
   ramps: [{ at: 0.27, len: 12, h: 2.2 }],
   branches: [
     // The wall of the department store comes down after the first lap.
-    { from: 0.165, to: 0.47, halfWidth: 7, cpu: 0.7, laps: [2, 3], points: [[162, -46], [132, -92], [150, -128], [100, -200], [90, -240]], surfaces: [[0, 'rubble'], [0.3, 'tile'], [0.7, 'rubble']], heights: [[0.4, 2]], ramps: [{ at: 0.3, len: 10, h: 2 }], wall: 'tires' },
+    { from: 0.165, to: 0.4, halfWidth: 7, cpu: 0.6, laps: [2, 3], points: [[166, -36], [132, -70], [150, -108], [118, -140]], surfaces: [[0, 'rubble'], [0.3, 'tile'], [0.7, 'rubble']], heights: [[0.4, 2]], ramps: [{ at: 0.36, len: 10, h: 2 }], wall: 'tires' },
   ],
   roofs: [{ from: 0, to: 1, h: 13.5, color: '#efe9dc', beam: '#c9bfae', light: '#dff3ff', over: 6, laps: [1] }, { from: 0.55, to: 0.8, h: 13.5, color: '#d8cfbf', beam: '#a89c88', light: '#dff3ff', over: 6, laps: [2] }],
   items: { boxes: [0.06, 0.3, 0.52, 0.78], pads: [{ f: 0.24, lat: 0 }, { f: 0.7, lat: 0.3 }, { b: 0, f: 0.62, lat: 0 }], coins: [0.1, 0.36, 0.6, 0.93, { b: 0, f: 0.4, lat: 0 }], hazards: [{ f: 0.35, type: 'cones', lat: 1 }, { f: 0.88, type: 'cones', lat: -1 }] },
