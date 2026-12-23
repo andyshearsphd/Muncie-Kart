@@ -228,6 +228,21 @@ export const TOWN = {
     g.add(at(label(T, 'MUNCIE 4EVER', 20, 3.6, '#8a7d73', '#ff4fa3'), 0, 12.5, 4.7), at(label(T, 'FIX THE POTHOLES', 20, 3.2, '#8a7d73', '#3dff7a'), 0, 12.5, -4.7, Math.PI));
     return g;
   },
+  // The long version: a railroad bridge across a whole valley, painted by everybody. Runs along z.
+  viaduct(T, { len = 400, h = 24 } = {}) {
+    const k = K(T).box(8, 4, len, '#8a7d73', [0, h - 2, 0]).box(0.6, 1.4, len, '#4a4a58', [-3.8, h + 0.5, 0]).box(0.6, 1.4, len, '#4a4a58', [3.8, h + 0.5, 0]);
+    const tags = ['#ff4fa3', '#3dff7a', '#ffd23f', '#3ac8ff', '#ff7a1a', '#b66cff'];
+    // Piers stand clear of both roads and both trails.
+    for (const z of [len * 0.47, len * 0.235, len * 0.045, -len * 0.045, -len * 0.21, -len * 0.4]) {
+      k.box(7, h + 6, 7, '#8a7d73', [0, h / 2 - 5, z]);
+      for (let i = 0; i < 10; i++) for (const s of [-1, 1]) k.box(0.1, 1.6, 2 + (i % 3), tags[(i + (s > 0 ? 2 : 0)) % 6], [s * 3.56, 2 + i * 1.7, z + ((i % 3) - 1) * 1.6], [(i % 3) * 0.2 - 0.2, 0, 0]);
+    }
+    for (let i = 0; i < len / 5; i++) for (const s of [-1, 1]) k.box(0.1, 1.2 + (i % 3) * 0.7, 2 + (i % 4), tags[(i * 5 + (s > 0 ? 0 : 3)) % 6], [s * 4.06, h - 2 + ((i % 3) - 1) * 0.6, -len / 2 + 3 + i * 5], [((i % 5) - 2) * 0.12, 0, 0]);
+    const g = k.group();
+    const words = ['MUNCIE 4EVER', 'FIX THE POTHOLES', 'HIPPO WUZ HERE', 'GO HOME BUBBA'];
+    words.forEach((w, i) => { for (const s of [-1, 1]) g.add(at(label(T, w, 26, 3.4, '#8a7d73', tags[i]), s * 4.2, h - 2, len * (0.36 - i * 0.24), s * Math.PI / 2)); });
+    return g;
+  },
   // Flat rails across the road, ties and all. Lies along x.
   rails(T, { len = 260 } = {}) {
     const k = K(T);
@@ -345,7 +360,7 @@ export const TOWN = {
   },
   biggear(T, { r = 60, color = '#8b95a8', speed = 0.12 } = {}) {
     const g = new T.Group();
-    const w = gearWheel(T, r, 4, color, 30);
+    const w = gearWheel(T, r, 4, color, 52);
     w.position.y = -2.06;
     g.add(w);
     g.userData.tick = (dt) => { w.rotation.y -= dt * speed; };
@@ -426,11 +441,21 @@ export const TOWN = {
 };
 
 export function gearWheel(T, r, h, color, teeth) {
-  const k = new Kit(T).tube(r * 0.9, h, color, [0, 0, 0], [0, 0, 0], r * 0.9, 40).tube(r * 0.3, h * 1.02, '#5a6072', [0, 0, 0], [0, 0, 0], r * 0.3, 20).tube(r * 0.08, h * 1.04, '#ffb020', [0, 0, 0], [0, 0, 0], r * 0.08, 12);
+  const big = r > 20;
+  const k = new Kit(T).tube(r * (big ? 0.66 : 0.9), h, big ? '#5a6478' : color, [0, 0, 0], [0, 0, 0], r * (big ? 0.66 : 0.9), 40).tube(r * 0.3, h * 1.02, big ? '#c9942a' : '#5a6072', [0, 0, 0], [0, 0, 0], r * 0.3, 20).tube(r * 0.08, h * 1.04, '#ffb020', [0, 0, 0], [0, 0, 0], r * 0.08, 12);
+  const wide = (r * Math.PI * 2) / teeth;
   for (let i = 0; i < teeth; i++) {
     const a = (i / teeth) * Math.PI * 2;
-    k.box(r * 0.14, h, (r * Math.PI) / teeth, i % 2 ? color : '#a4aec0', [Math.cos(a) * r * 0.96, 0, Math.sin(a) * r * 0.96], [0, -a, 0]);
-    if (r > 20) k.box(r * 0.5, h * 1.01, 1.4, '#6d7688', [Math.cos(a) * r * 0.62, 0, Math.sin(a) * r * 0.62], [0, -a, 0]);
+    const at = (d, y = 0) => [Math.cos(a) * d, y, Math.sin(a) * d];
+    if (big) {
+      // Teeth long enough to drive on, with a painted edge, and the dark gap showing between them.
+      const c = i % 2 ? '#cfd8e6' : '#76829a';
+      k.box(r * 0.42, h, wide * 0.96, c, at(r * 0.83), [0, -a, 0]);
+      k.box(r * 0.42, h * 1.02, 1.1, '#1f2230', [at(r * 0.83)[0] - Math.sin(a) * wide * 0.48, 0, at(r * 0.83)[2] + Math.cos(a) * wide * 0.48], [0, -a, 0]);
+      k.box(r * 0.03, h * 1.03, wide * 0.8, i % 2 ? '#ffb020' : '#2b2b33', at(r * 1.02), [0, -a, 0]);
+      k.box(r * 0.03, h * 1.03, wide * 0.7, i % 2 ? '#2b2b33' : '#ffb020', at(r * 0.63), [0, -a, 0]);
+      if (i % 5 === 0) k.box(r * 0.36, h * 1.02, 6, '#e63946', at(r * 0.47), [0, -a, 0]);
+    } else k.box(r * 0.14, h, wide / 2, i % 2 ? color : '#a4aec0', at(r * 0.96), [0, -a, 0]);
   }
   return k.mesh();
 }

@@ -9,7 +9,7 @@ import { PROPS } from './props.js';
 import './town.js';
 
 const CROPS = {
-  corn: { w: 4.4, h: 5.2, draw(c) {
+  corn: { w: 6.4, h: 8.2, draw(c) {
     for (let k = 0; k < 7; k++) {
       const x = 5 + k * 9;
       c.strokeStyle = k % 2 ? '#7a9a3a' : '#a8a044';

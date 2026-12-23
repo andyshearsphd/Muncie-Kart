@@ -2,9 +2,11 @@
 import { MCCULLOCH } from './mcculloch.js';
 import { COUNTY_FAIR } from './countyfair.js';
 import { MCGALLIARD, CAMPUS } from './cup1.js';
+import { PRAIRIE, GREENWAY, CORNBREAD, MALL } from './cup2.js';
+import { SHEDTOWN, RAILYARDS, WHITERIVER, GEARWORKS } from './cup3.js';
 import { placeLandmarks } from '../props.js';
 
-export const TRACKS = [MCCULLOCH, COUNTY_FAIR, MCGALLIARD, CAMPUS];
+export const TRACKS = [MCCULLOCH, COUNTY_FAIR, MCGALLIARD, CAMPUS, PRAIRIE, GREENWAY, CORNBREAD, MALL, SHEDTOWN, RAILYARDS, WHITERIVER, GEARWORKS];
 
 const KEY = 'muncie-kart-my-track';
 
