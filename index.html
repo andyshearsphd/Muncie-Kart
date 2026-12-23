@@ -29,28 +29,52 @@
   </div>
 </section>
 
+<section id="modes" class="screen">
+  <h2 class="head">WHAT ARE WE DOING?</h2>
+  <div id="mode-grid"></div>
+  <div id="speed-row" class="row"></div>
+</section>
+
 <section id="select" class="screen">
   <h2 class="head">PICK YOUR RACER</h2>
   <div id="grid"></div>
   <div class="select-bar">
+    <button class="mid to-modes">BACK</button>
     <div id="pick-info"></div>
     <button id="btn-race" class="big">NEXT</button>
   </div>
 </section>
 
+<section id="cups" class="screen">
+  <h2 class="head">PICK A CUP</h2>
+  <div id="cup-grid" class="tgrid"></div>
+  <div class="select-bar"><button class="mid to-select">BACK</button></div>
+</section>
+
+<section id="bosses" class="screen">
+  <h2 class="head">PICK A FIGHT</h2>
+  <div id="boss-grid" class="tgrid"></div>
+  <div class="select-bar"><button class="mid to-select">BACK</button></div>
+</section>
+
 <section id="tracks" class="screen">
-  <h2 class="head">PICK A TRACK</h2>
-  <div id="track-grid"></div>
-  <div class="select-bar">
-    <button id="btn-back" class="mid">BACK</button>
-    <a id="btn-builder" class="mid" href="track-builder.html">BUILD A TRACK</a>
-    <button id="btn-go" class="big">RACE</button>
+  <div class="map-wrap">
+    <div id="town-map"></div>
+    <div class="map-side">
+      <div id="track-info"></div>
+      <button id="btn-go" class="big">RACE</button>
+      <div class="row">
+        <button class="mid to-select">BACK</button>
+        <a id="btn-builder" class="mid" href="track-builder.html">BUILD</a>
+      </div>
+    </div>
   </div>
 </section>
 
 <div id="hud">
   <div id="hud-lap"></div>
   <div id="hud-place"></div>
+  <div id="hud-time"></div>
   <canvas id="hud-map" width="150" height="110"></canvas>
   <div id="hud-speed"></div>
   <div id="hud-coins"></div>
@@ -67,7 +91,7 @@
     <h2 class="head">PAUSED</h2>
     <button id="btn-resume" class="big">RESUME</button>
     <div class="settings" id="settings-pause"></div>
-    <button id="btn-quit" class="mid">QUIT TO MENU</button>
+    <div class="row"><button id="btn-restart" class="mid">START OVER</button><button id="btn-quit" class="mid">QUIT TO MENU</button></div>
   </div>
 </section>
 
@@ -75,11 +99,18 @@
   <div class="panel">
     <h2 class="head" id="res-title"></h2>
     <ol id="res-list"></ol>
-    <div class="row">
-      <button id="btn-again" class="big">RACE AGAIN</button>
-      <button id="btn-track" class="mid">CHANGE TRACK</button>
-      <button id="btn-change" class="mid">CHANGE RACER</button>
-    </div>
+    <div id="res-note"></div>
+    <div class="row" id="res-buttons"></div>
+  </div>
+</section>
+
+<section id="podium" class="screen">
+  <div id="confetti"></div>
+  <h2 class="head" id="podium-title"></h2>
+  <div id="podium-blocks"></div>
+  <div class="row">
+    <button id="btn-podium-boss" class="big">BOSS</button>
+    <button id="btn-podium-menu" class="mid">MAIN MENU</button>
   </div>
 </section>
 

@@ -4,7 +4,7 @@
 
 const LIGHT = [0.42, 0.78, 0.46];
 
-class Kit {
+export class Kit {
   constructor(T) {
     this.T = T;
     this.pos = [];
@@ -57,23 +57,27 @@ class Kit {
     return this.add(g, color, [x, y, z]);
   }
 
-  mesh() {
+  // glow: ignore the time of day, for lamps, neon and fire.
+  mesh(glow = false) {
     const T = this.T;
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
     g.computeBoundingSphere();
-    return new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }));
+    const m = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide });
+    m.userData.glow = glow;
+    return new T.Mesh(g, m);
   }
 
-  group() {
+  group(glowing = null) {
     const G = new this.T.Group();
     G.add(this.mesh());
+    if (glowing) G.add(glowing.mesh(true));
     return G;
   }
 }
 
-function label(T, text, w, h, bg = '#3d1a63', fg = '#ffd23f') {
+export function label(T, text, w, h, bg = '#3d1a63', fg = '#ffd23f', glow = false) {
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = Math.max(24, Math.round((256 * h) / w));
@@ -93,10 +97,12 @@ function label(T, text, w, h, bg = '#3d1a63', fg = '#ffd23f') {
   t.colorSpace = T.SRGBColorSpace;
   t.generateMipmaps = false;
   t.minFilter = T.LinearFilter;
-  return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t }));
+  const m = new T.MeshBasicMaterial({ map: t });
+  m.userData.glow = glow;
+  return new T.Mesh(new T.PlaneGeometry(w, h), m);
 }
 
-const CROWD = ['#e63946', '#ffd23f', '#3a8fdc', '#ffffff', '#8e44ad', '#2fbf71', '#ff9f1c'];
+export const CROWD = ['#e63946', '#ffd23f', '#3a8fdc', '#ffffff', '#8e44ad', '#2fbf71', '#ff9f1c'];
 
 export const PROPS = {
   ferris(T) {

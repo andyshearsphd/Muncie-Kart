@@ -1,9 +1,10 @@
 // Every track in the game, in menu order.
 import { MCCULLOCH } from './mcculloch.js';
 import { COUNTY_FAIR } from './countyfair.js';
+import { MCGALLIARD, CAMPUS } from './cup1.js';
 import { placeLandmarks } from '../props.js';
 
-export const TRACKS = [MCCULLOCH, COUNTY_FAIR];
+export const TRACKS = [MCCULLOCH, COUNTY_FAIR, MCGALLIARD, CAMPUS];
 
 const KEY = 'muncie-kart-my-track';
 
